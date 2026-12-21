@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PasswordVault</title>
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f766e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -110,6 +110,12 @@
     <h2>エクスポート</h2>
     <p class="hint-text warn">パスワードが<strong>平文</strong>の JSON ファイルとして保存されます。保管場所と扱いに注意してください。暗号化されたバックアップは data/vault.json と data/backups/ にあります。</p>
     <button type="button" class="btn" id="export-btn">エクスポート</button>
+  </section>
+  <section class="set-section">
+    <h2>サーバー</h2>
+    <p class="hint-text">使い終わったらサーバーを停止できます。再開するには start.bat を実行します。</p>
+    <button type="button" class="btn danger" id="btn-shutdown">サーバーを停止</button>
+    <p id="shutdown-status" class="error" role="status"></p>
   </section>
   <div class="dlg-actions"><button type="button" class="btn" id="settings-close">閉じる</button></div>
 </dialog>

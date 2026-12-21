@@ -226,7 +226,15 @@ function onGlobalKey(ev) {
 
 fillIcons();
 initGenerator();
-initSettings({ getData: () => state.data, commit, changePassword, onChange: renderAll });
+initSettings({
+  getData: () => state.data, commit, changePassword, onChange: renderAll,
+  onStopped() {
+    Object.assign(state, { session: null, data: null, rev: 0 });
+    clearSensitiveUi();
+    $('#fatal-message').textContent = 'サーバーを停止しました。\nこのタブは閉じて構いません。再開するには start.bat を実行してください。';
+    showScreen('fatal');
+  },
+});
 $('#btn-new').addEventListener('click', () => { editingId = null; openItemForm(null); });
 $('#open-gen').addEventListener('click', () => openGenerator());
 $('#item-form').addEventListener('submit', onItemSubmit);

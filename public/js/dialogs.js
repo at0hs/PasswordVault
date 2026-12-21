@@ -34,10 +34,11 @@ export function readItemForm() {
 
 // --- 確認 ---
 /** OK なら true、キャンセル（Esc を含む）なら false。 */
-export function confirmDialog({ title, message }) {
+export function confirmDialog({ title, message, okLabel = '削除' }) {
   const dlg = $('#confirm');
   $('#confirm-title').textContent = title;
   $('#confirm-message').textContent = message;
+  $('#confirm-ok').textContent = okLabel;
   dlg.returnValue = '';
   dlg.showModal();
   return new Promise((resolve) => {

@@ -7,6 +7,7 @@ import json
 import mimetypes
 import os
 import re
+import threading
 from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -211,6 +212,16 @@ class Handler(BaseHTTPRequestHandler):
         self.close_connection = True  # 未読の本文が次のリクエストに混ざらないように
         self._json(status, {"error": error})
 
+    def do_POST(self):
+        if urlsplit(self.path).path != "/api/shutdown":
+            return self._reject(404, "not found")
+        if not self._host_allowed() or self.headers.get("X-PV") != "1" or not self._origin_allowed():
+            return self._reject(403, "forbidden")
+        self.close_connection = True
+        self._json(200, {"ok": True})
+        # shutdown() はサーバーループの外のスレッドから呼ぶ必要がある
+        threading.Thread(target=self.server.shutdown, daemon=True).start()
+
     def do_PUT(self):
         if urlsplit(self.path).path != "/api/vault":
             return self._reject(404, "not found")
@@ -301,6 +312,7 @@ def main(argv=None) -> None:
         pass
     finally:
         server.server_close()
+        log.info("Server stopped")
 
 
 if __name__ == "__main__":

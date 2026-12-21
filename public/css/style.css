@@ -1,5 +1,6 @@
 /* 色は変数に集約し、ダークモードは変数の差し替えだけで対応 */
 :root {
+  color-scheme: light dark;
   --bg: #f4f3ef;
   --panel: #ffffff;
   --ink: #1f2328;
@@ -120,7 +121,7 @@ a.btn { color: inherit; text-decoration: none; }
 .form-grid label.check { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink); }
 .form-grid input[type=text], .form-grid input[type=password], .form-grid textarea {
   padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); width: 100%; font-size: 14px; }
-.form-grid input:focus, .form-grid textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.form-grid input[type=text]:focus, .form-grid input[type=password]:focus, .form-grid textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 .pass-row { display: flex; gap: 6px; }
 .pass-row input { flex: 1; }
 #confirm { width: 380px; }
@@ -143,3 +144,7 @@ dialog#gen { width: 480px; max-width: 94vw; }
 .error.ok { color: var(--accent); }
 #import-confirm { padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
 #import-confirm p { margin: 0 0 8px; white-space: pre-line; }
+
+/* チェックボックス・プルダウン: 色をテーマに合わせる（ダークモードで文字が消えないように） */
+input[type=checkbox], input[type=range] { accent-color: var(--accent); }
+select { padding: 3px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
