@@ -255,3 +255,53 @@ def make_server(public_dir: Path, store, port: int) -> ThreadingHTTPServer:
     server.store = store
     server.daemon_threads = True
     return server
+
+
+ROOT = Path(__file__).resolve().parent
+
+
+def _setup_logging(log_dir: Path):
+    import logging
+    log_dir.mkdir(parents=True, exist_ok=True)
+    logging.basicConfig(filename=log_dir / "server.log", level=logging.INFO,
+                        format="%(asctime)s %(message)s", encoding="utf-8")
+    return logging
+
+
+def main(argv=None) -> None:
+    """サーバーを起動する。--port / --data-dir / --config / --log-dir で上書きできる。"""
+    import argparse
+    import sys
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--port", type=int)
+    ap.add_argument("--data-dir")
+    ap.add_argument("--config", default=str(ROOT / "config.json"))
+    ap.add_argument("--log-dir", default=str(ROOT / "logs"))
+    args = ap.parse_args(argv)
+
+    log = _setup_logging(Path(args.log_dir))
+    try:
+        cfg = load_config(Path(args.config))
+        port = cfg["port"] if args.port is None else args.port
+        data_dir = Path(args.data_dir) if args.data_dir else cfg["dataDir"]
+        store = VaultStore(data_dir)
+        server = make_server(ROOT / "public", store, port)
+    except Exception as e:  # ポート使用中・設定不正など。理由はログにだけ書く（秘密は含まない）
+        log.error("起動に失敗しました（port=%s）: %s", locals().get("port"), e)
+        raise SystemExit(1)
+
+    actual = server.server_address[1]
+    log.info("Server started on 127.0.0.1:%s (data: %s)", actual, data_dir)
+    if sys.stdout is not None:  # pythonw では標準出力が無い
+        print(f"PORT={actual}", flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()
