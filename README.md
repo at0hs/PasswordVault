@@ -49,7 +49,7 @@ Python（標準ライブラリのみ）とブラウザだけで動き、外部�
 
 ```
 python -m unittest discover -s tests/py -v
-node --test tests/js/
+node --test tests/js/*.test.js
 node tests/e2e/01-setup-unlock.js
 ```
 
