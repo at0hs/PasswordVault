@@ -11,7 +11,7 @@ import {
 
 const MIN_PASSWORD = 8;
 const state = { session: null, data: null, rev: 0 };
-const view = { query: '', tag: null, selectedId: null, showPassword: false, historyOpen: false, historyReveal: new Set() };
+const view = { query: '', filter: null, selectedId: null, showPassword: false, historyOpen: false, historyReveal: new Set() };
 let editingId = null;
 
 function selectItem(id) {
@@ -24,7 +24,7 @@ const selectedItem = () => state.data?.items.find((i) => i.id === view.selectedI
 
 function renderAll() {
   const items = state.data.items;
-  renderChips($('#chips'), collectTags(items), view.tag, (tag) => { view.tag = tag; renderAll(); });
+  renderChips($('#chips'), collectTags(items), view.filter, (filter) => { view.filter = filter; renderAll(); });
   renderList($('#list'), filterItems(items, view).sort(byTitle), view.selectedId, (id) => {
     selectItem(id);
     renderAll();
@@ -44,7 +44,7 @@ export async function save() {
 }
 
 function enterMain() {
-  Object.assign(view, { query: '', tag: null });
+  Object.assign(view, { query: '', filter: null });
   selectItem(null);
   $('#q').value = '';
   renderAll();
@@ -107,7 +107,7 @@ function clearSensitiveUi() {
   $('#f-fav').checked = false;
   for (const sel of ['#gen-out', '#gen-bits', '#import-confirm-text']) $(sel).textContent = '';
   $('#import-confirm').hidden = true;
-  Object.assign(view, { query: '', tag: null });
+  Object.assign(view, { query: '', filter: null });
   selectItem(null);
   editingId = null;
 }
@@ -211,7 +211,7 @@ async function deleteSelected(item) {
     return toast(e.message);
   }
   selectItem(null);
-  if (view.tag && view.tag !== '★' && !collectTags(state.data.items).includes(view.tag)) view.tag = null;
+  if (view.filter?.type === 'tag' && !collectTags(state.data.items).includes(view.filter.name)) view.filter = null;
   renderAll();
 }
 

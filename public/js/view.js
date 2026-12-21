@@ -4,15 +4,20 @@ import { safeUrl } from './vault.js';
 
 const MASK = '••••••••••••';
 
-/** active は null（すべて）/ "★" / タグ名。 */
+const sameFilter = (a, b) => (a === null || b === null ? a === b : a.type === b.type && a.name === b.name);
+
+/** active は filterItems の filter（null なら「すべて」）。タグ名が特別なチップと同じでも区別される。 */
 export function renderChips(container, tags, active, onPick) {
-  const chip = (label, value) => el('button', {
-    class: 'chip', type: 'button', 'aria-pressed': active === value, text: label,
-  });
-  const entries = [['すべて', null], ['★', '★'], ...tags.map((t) => [t, t])];
-  container.replaceChildren(...entries.map(([label, value]) => {
-    const node = chip(label, value);
-    node.addEventListener('click', () => onPick(value));
+  const entries = [
+    ['すべて', null],
+    ['★', { type: 'favorite' }],
+    ['パスワード', { type: 'password' }],
+    ['メモ', { type: 'memo' }],
+    ...tags.map((name) => [name, { type: 'tag', name }]),
+  ];
+  container.replaceChildren(...entries.map(([label, filter]) => {
+    const node = el('button', { class: 'chip', type: 'button', 'aria-pressed': sameFilter(active, filter), text: label });
+    node.addEventListener('click', () => onPick(filter));
     return node;
   }));
 }
