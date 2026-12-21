@@ -50,7 +50,9 @@ Python（標準ライブラリのみ）とブラウザだけで動き、外部�
 ```
 python -m unittest discover -s tests/py -v
 node --test tests/js/*.test.js
-node tests/e2e/01-setup-unlock.js
+for f in tests/e2e/0*.js; do node $f || break; done
 ```
+
+`tests/e2e/` は Playwright（導入済みのもの）でブラウザを操作します。実行には不要で、開発時だけ使います。
 
 設計: `docs/superpowers/specs/`、計画: `docs/superpowers/plans/`。
