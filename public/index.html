@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PasswordVault</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<section id="screen-setup" class="auth" hidden>
+  <form id="setup-form" class="auth-card" autocomplete="off">
+    <h1><span data-icon="shield"></span> PasswordVault</h1>
+    <p>マスターパスワードを設定してください（8文字以上）。<br>忘れると保管庫を開けなくなり、復旧できません。</p>
+    <input id="setup-password" type="password" placeholder="マスターパスワード" autocomplete="new-password">
+    <input id="setup-confirm" type="password" placeholder="マスターパスワード（確認）" autocomplete="new-password">
+    <p id="setup-error" class="error" role="alert"></p>
+    <button class="btn primary" type="submit">保管庫を作成</button>
+  </form>
+</section>
+
+<section id="screen-lock" class="auth" hidden>
+  <form id="lock-form" class="auth-card">
+    <h1><span data-icon="shield"></span> PasswordVault</h1>
+    <input id="master-password" type="password" placeholder="マスターパスワード" autocomplete="current-password">
+    <p id="unlock-error" class="error" role="alert" hidden></p>
+    <button class="btn primary" type="submit">ロック解除</button>
+  </form>
+</section>
+
+<section id="screen-fatal" class="auth" hidden>
+  <div class="auth-card">
+    <h1><span data-icon="shield"></span> PasswordVault</h1>
+    <p id="fatal-message" class="fatal"></p>
+  </div>
+</section>
+
+<div id="screen-main" hidden>
+  <header class="topbar">
+    <div class="brand"><span data-icon="shield"></span> PasswordVault</div>
+    <label class="search"><span data-icon="search"></span><input id="q" type="search" placeholder="検索（タイトル・ID・URL・メモ）" autocomplete="off"><kbd>/</kbd></label>
+    <div class="spacer"></div>
+    <button class="btn" id="open-gen" type="button"><span data-icon="dice"></span>生成</button>
+    <button class="btn primary" id="btn-new" type="button"><span data-icon="plus"></span>新規</button>
+    <button class="btn" id="btn-settings" type="button"><span data-icon="settings"></span>設定</button>
+    <button class="btn" id="btn-lock" type="button"><span data-icon="lock"></span>ロック</button>
+  </header>
+  <div class="main">
+    <section class="list-pane">
+      <div class="chips" id="chips"></div>
+      <ul class="list" id="list" role="listbox"></ul>
+    </section>
+    <section class="detail" id="detail"></section>
+  </div>
+</div>
+
+<dialog id="item-dialog">
+  <form id="item-form" novalidate autocomplete="off">
+    <strong id="item-dialog-title">項目</strong>
+    <div class="form-grid">
+      <label>タイトル<input id="f-title" type="text"></label>
+      <label>URL<input id="f-url" type="text" placeholder="https://example.com/login"></label>
+      <label>ユーザーID<input id="f-user" type="text"></label>
+      <label>パスワード
+        <span class="pass-row">
+          <input id="f-pass" type="password" autocomplete="new-password">
+          <button type="button" class="btn icon" id="btn-pass-toggle" title="表示 / 非表示"><span data-icon="eye"></span></button>
+          <button type="button" class="btn" id="btn-gen-fill"><span data-icon="dice"></span>生成</button>
+        </span>
+      </label>
+      <label>タグ（カンマ区切り）<input id="f-tags" type="text"></label>
+      <label class="check"><input id="f-fav" type="checkbox"> お気に入り</label>
+      <label>メモ<textarea id="f-notes" rows="4"></textarea></label>
+    </div>
+    <p id="form-error" class="error" role="alert"></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn" id="btn-cancel">キャンセル</button>
+      <button type="submit" class="btn primary" id="btn-save">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="settings">
+  <strong>設定</strong>
+  <section class="set-section">
+    <h2>マスターパスワードの変更</h2>
+    <div class="form-grid">
+      <label>現在のパスワード<input id="pw-current" type="password" autocomplete="current-password"></label>
+      <label>新しいパスワード（8文字以上）<input id="pw-new" type="password" autocomplete="new-password"></label>
+      <label>新しいパスワード（確認）<input id="pw-new2" type="password" autocomplete="new-password"></label>
+    </div>
+    <p id="pw-status" class="error" role="status"></p>
+    <button type="button" class="btn primary" id="pw-change">変更</button>
+  </section>
+  <section class="set-section">
+    <h2>取り込み</h2>
+    <p class="hint-text">旧ツールのエクスポート JSON（またはこのツールのエクスポート）を読み込みます。</p>
+    <input id="import-file" type="file" accept=".json,application/json">
+    <p id="import-message" class="error" role="status"></p>
+    <div id="import-confirm" hidden>
+      <p id="import-confirm-text"></p>
+      <div class="dlg-actions">
+        <button type="button" class="btn" id="import-cancel">キャンセル</button>
+        <button type="button" class="btn primary" id="import-ok">取り込む</button>
+      </div>
+    </div>
+  </section>
+  <section class="set-section">
+    <h2>エクスポート</h2>
+    <p class="hint-text warn">パスワードが<strong>平文</strong>の JSON ファイルとして保存されます。保管場所と扱いに注意してください。暗号化されたバックアップは data/vault.json と data/backups/ にあります。</p>
+    <button type="button" class="btn" id="export-btn">エクスポート</button>
+  </section>
+  <div class="dlg-actions"><button type="button" class="btn" id="settings-close">閉じる</button></div>
+</dialog>
+
+<dialog id="confirm">
+  <strong id="confirm-title"></strong>
+  <p id="confirm-message"></p>
+  <div class="dlg-actions">
+    <button type="button" class="btn" id="confirm-cancel">キャンセル</button>
+    <button type="button" class="btn danger" id="confirm-ok">削除</button>
+  </div>
+</dialog>
+
+<dialog id="gen">
+  <strong>パスワード生成</strong>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-mode="phrase" aria-selected="true">パスフレーズ</button>
+    <button type="button" role="tab" data-mode="random" aria-selected="false">ランダム文字列</button>
+  </div>
+  <div class="opts" id="opts-phrase">
+    <label>単語数 <input type="range" id="p-words" min="3" max="8" value="5"><span id="p-words-v">5</span></label>
+    <label>区切り <select id="p-sep"><option value="-">-</option><option value=".">.</option><option value="_">_</option><option value="">なし</option></select></label>
+    <label><input type="checkbox" id="p-cap" checked> 先頭を大文字にする</label>
+    <label><input type="checkbox" id="p-num" checked> 末尾に数字を付ける</label>
+  </div>
+  <div class="opts" id="opts-random" hidden>
+    <label>長さ <input type="range" id="r-len" min="8" max="64" value="20"><span id="r-len-v">20</span></label>
+    <label><input type="checkbox" id="r-up" checked> 大文字</label>
+    <label><input type="checkbox" id="r-lo" checked> 小文字</label>
+    <label><input type="checkbox" id="r-di" checked> 数字</label>
+    <label><input type="checkbox" id="r-sy" checked> 記号</label>
+  </div>
+  <div class="result mono" id="gen-out"></div>
+  <div class="entropy" id="gen-bits"></div>
+  <div class="dlg-actions">
+    <button type="button" class="btn" id="gen-again"><span data-icon="dice"></span>再生成</button>
+    <button type="button" class="btn" id="gen-copy"><span data-icon="copy"></span>コピー</button>
+    <button type="button" class="btn primary" id="gen-use" hidden>このパスワードを使う</button>
+    <button type="button" class="btn" id="gen-close">閉じる</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

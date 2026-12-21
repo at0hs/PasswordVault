@@ -1,0 +1,26 @@
+[
+  {
+    "id": "item-1700000000000-abc1234",
+    "type": "login",
+    "title": "GitHub",
+    "username": "tanaka.s",
+    "password": "Kx9#mP2vLq8w",
+    "notes": "2段階認証あり"
+  },
+  {
+    "id": "item-1700000000001-def5678",
+    "type": "login",
+    "title": "勤怠システム",
+    "username": "E012345",
+    "password": "ぱすわーど😀",
+    "notes": ""
+  },
+  {
+    "id": "item-1700000000002-ghi9012",
+    "type": "note",
+    "title": "共有サーバー（メモ）",
+    "username": "",
+    "password": "",
+    "notes": "\\\\fs01\\share\\team\nアクセス権の申請は情シスへ。"
+  }
+]

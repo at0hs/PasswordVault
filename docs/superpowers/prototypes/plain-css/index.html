@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>PasswordVault 試作 — 手書きCSS版</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span data-icon="shield"></span> PasswordVault</div>
+  <label class="search"><span data-icon="search"></span><input id="q" placeholder="検索（タイトル・ID・URL・メモ）"><kbd>/</kbd></label>
+  <div class="spacer"></div>
+  <button class="btn" id="open-gen"><span data-icon="dice"></span>生成</button>
+  <button class="btn primary"><span data-icon="plus"></span>新規</button>
+  <button class="btn"><span data-icon="lock"></span>ロック</button>
+</header>
+
+<div class="main">
+  <section class="list-pane">
+    <div class="chips" id="chips"></div>
+    <ul class="list" id="list"></ul>
+  </section>
+  <section class="detail" id="detail"></section>
+</div>
+
+<dialog id="gen">
+  <strong>パスワード生成</strong>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-mode="phrase" aria-selected="true">パスフレーズ</button>
+    <button role="tab" data-mode="random" aria-selected="false">ランダム文字列</button>
+  </div>
+  <div class="opts" id="opts-phrase">
+    <label>単語数 <input type="range" id="p-words" min="3" max="8" value="5"><span id="p-words-v">5</span></label>
+    <label>区切り <select id="p-sep"><option value="-">-</option><option value=".">.</option><option value="_">_</option><option value="">なし</option></select></label>
+    <label><input type="checkbox" id="p-cap" checked> 先頭を大文字にする</label>
+    <label><input type="checkbox" id="p-num" checked> 末尾に数字を付ける</label>
+  </div>
+  <div class="opts" id="opts-random" hidden>
+    <label>長さ <input type="range" id="r-len" min="8" max="64" value="20"><span id="r-len-v">20</span></label>
+    <label><input type="checkbox" id="r-up" checked> 大文字</label>
+    <label><input type="checkbox" id="r-lo" checked> 小文字</label>
+    <label><input type="checkbox" id="r-di" checked> 数字</label>
+    <label><input type="checkbox" id="r-sy" checked> 記号</label>
+  </div>
+  <div class="result mono" id="gen-out"></div>
+  <div class="entropy" id="gen-bits"></div>
+  <div class="dlg-actions">
+    <button class="btn" id="gen-again"><span data-icon="dice"></span>再生成</button>
+    <button class="btn primary" id="gen-copy"><span data-icon="copy"></span>コピー</button>
+    <button class="btn" id="gen-close">閉じる</button>
+  </div>
+</dialog>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
