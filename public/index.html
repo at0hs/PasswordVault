@@ -1,2 +1,51 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><title>PasswordVault</title></head><body>placeholder</body></html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PasswordVault</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<section id="screen-setup" class="auth" hidden>
+  <form id="setup-form" class="auth-card" autocomplete="off">
+    <h1><span data-icon="shield"></span> PasswordVault</h1>
+    <p>マスターパスワードを設定してください（8文字以上）。<br>忘れると保管庫を開けなくなり、復旧できません。</p>
+    <input id="setup-password" type="password" placeholder="マスターパスワード" autocomplete="new-password">
+    <input id="setup-confirm" type="password" placeholder="マスターパスワード（確認）" autocomplete="new-password">
+    <p id="setup-error" class="error" role="alert"></p>
+    <button class="btn primary" type="submit">保管庫を作成</button>
+  </form>
+</section>
+
+<section id="screen-lock" class="auth" hidden>
+  <form id="lock-form" class="auth-card">
+    <h1><span data-icon="shield"></span> PasswordVault</h1>
+    <input id="master-password" type="password" placeholder="マスターパスワード" autocomplete="current-password">
+    <p id="unlock-error" class="error" role="alert" hidden></p>
+    <button class="btn primary" type="submit">ロック解除</button>
+  </form>
+</section>
+
+<section id="screen-fatal" class="auth" hidden>
+  <div class="auth-card">
+    <h1><span data-icon="shield"></span> PasswordVault</h1>
+    <p id="fatal-message" class="fatal"></p>
+  </div>
+</section>
+
+<div id="screen-main" hidden>
+  <header class="topbar">
+    <div class="brand"><span data-icon="shield"></span> PasswordVault</div>
+    <div class="spacer"></div>
+    <button class="btn" id="btn-lock"><span data-icon="lock"></span>ロック</button>
+  </header>
+  <div class="main" id="main-body"></div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+/* 色は変数に集約し、ダークモードは変数の差し替えだけで対応 */
+:root {
+  --bg: #f4f3ef;
+  --panel: #ffffff;
+  --ink: #1f2328;
+  --muted: #6b7280;
+  --line: #e4e1da;
+  --accent: #0f766e;
+  --accent-ink: #ffffff;
+  --hover: #f0eee8;
+  --selected: #e3f1ee;
+  --danger: #b42318;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17191c; --panel: #1f2226; --ink: #e8e8e6; --muted: #9aa0a8;
+    --line: #2f343a; --accent: #2dd4bf; --accent-ink: #06201c;
+    --hover: #272b30; --selected: #1d3a37; --danger: #f97066;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh;
+  background: var(--bg); color: var(--ink);
+  font: 14px/1.6 "Yu Gothic UI", "Meiryo UI", system-ui, sans-serif;
+}
+#screen-main { height: 100vh; display: grid; grid-template-rows: auto 1fr; }
+button, input, select, textarea { font: inherit; color: inherit; }
+svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ヘッダー */
+.topbar { display: flex; gap: 12px; align-items: center; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.brand { font-weight: 700; display: flex; gap: 8px; align-items: center; color: var(--accent); }
+.search { flex: 1; max-width: 480px; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); }
+.search input { flex: 1; border: 0; outline: 0; background: transparent; }
+.search:focus-within { border-color: var(--accent); }
+.search kbd { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
+.spacer { flex: 1; }
+
+/* ボタン */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); cursor: pointer; }
+.btn:hover { background: var(--hover); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.icon { padding: 5px 7px; }
+
+/* 本体 */
+.main { display: grid; grid-template-columns: 340px 1fr; min-height: 0; }
+.list-pane { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; }
+.chip { padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; font-size: 12px; }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.list { flex: 1; overflow: auto; margin: 0; padding: 0 8px 8px; list-style: none; }
+.row { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+.row:hover { background: var(--hover); }
+.row[aria-selected="true"] { background: var(--selected); }
+.avatar { width: 32px; height: 32px; border-radius: 8px; background: var(--hover); display: grid; place-items: center; font-weight: 700; color: var(--accent); }
+.row .meta { min-width: 0; flex: 1; }
+.row .title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.star { color: #d99a00; }
+
+/* 詳細 */
+.detail { padding: 24px 32px; overflow: auto; }
+.detail h1 { margin: 0 0 4px; font-size: 22px; display: flex; gap: 10px; align-items: center; }
+.tags { display: flex; gap: 6px; margin-bottom: 20px; }
+.tag { font-size: 12px; color: var(--muted); background: var(--hover); border-radius: 4px; padding: 0 8px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); max-width: 640px; }
+.field { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.field:last-child { border-bottom: 0; }
+.field .label { width: 96px; font-size: 12px; color: var(--muted); }
+.field .value { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mono { font-family: Consolas, "Cascadia Mono", monospace; letter-spacing: .03em; }
+.hint { max-width: 640px; margin-top: 12px; font-size: 12px; color: var(--muted); }
+.empty { display: grid; place-items: center; height: 100%; color: var(--muted); }
+
+/* 生成ダイアログ */
+dialog { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--ink); width: 440px; padding: 20px; }
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+.tabs { display: flex; gap: 4px; margin: 12px 0; background: var(--bg); padding: 3px; border-radius: 8px; }
+.tabs button { flex: 1; border: 0; padding: 5px; border-radius: 6px; background: transparent; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--panel); box-shadow: 0 1px 2px rgb(0 0 0 / .15); font-weight: 600; }
+.opts { display: grid; gap: 8px; margin: 12px 0; }
+.opts label { display: flex; align-items: center; gap: 8px; }
+.opts input[type=range] { flex: 1; accent-color: var(--accent); }
+.result { padding: 10px 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); word-break: break-all; font-size: 16px; }
+.entropy { font-size: 12px; color: var(--muted); margin: 4px 0 12px; }
+.dlg-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+.toast { position: fixed; bottom: 20px; left: 50%; translate: -50% 20px; opacity: 0; transition: .2s; background: var(--ink); color: var(--bg); padding: 8px 16px; border-radius: 8px; pointer-events: none; }
+.toast.show { opacity: 1; translate: -50% 0; }
+[hidden] { display: none !important; }
+a { color: var(--accent); }
+
+/* ロック・初回設定・エラー画面 */
+.auth { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+.auth-card { width: 360px; max-width: 100%; display: grid; gap: 12px; padding: 28px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+.auth-card h1 { margin: 0; font-size: 20px; display: flex; gap: 8px; align-items: center; color: var(--accent); }
+.auth-card p { margin: 0; color: var(--muted); font-size: 13px; }
+.auth-card input { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.auth-card input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.error { color: var(--danger); font-size: 13px; min-height: 1.4em; margin: 0; }
+.fatal { white-space: pre-line; }
+.auth-card .btn { justify-content: center; }
