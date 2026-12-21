@@ -1,11 +1,27 @@
 // アプリの状態と、画面・API・暗号のつなぎ込み。
 import { createSession, encryptVault, unlockVault, WrongPasswordError, UnsupportedFormatError } from './crypto.js';
-import { emptyVault } from './vault.js';
+import { emptyVault, filterItems, collectTags } from './vault.js';
 import { fetchVault, putVault, ConflictError, CorruptVaultError } from './api.js';
-import { $, showScreen, toast, setError, fillIcons } from './ui.js';
+import { $, showScreen, toast, setError, fillIcons, copyText } from './ui.js';
+import { renderChips, renderList, renderDetail } from './view.js';
 
 const MIN_PASSWORD = 8;
 const state = { session: null, data: null, rev: 0 };
+const view = { query: '', tag: null, selectedId: null, showPassword: false };
+
+const byTitle = (a, b) => a.title.localeCompare(b.title, 'ja');
+const selectedItem = () => state.data?.items.find((i) => i.id === view.selectedId);
+
+function renderAll() {
+  const items = state.data.items;
+  renderChips($('#chips'), collectTags(items), view.tag, (tag) => { view.tag = tag; renderAll(); });
+  renderList($('#list'), filterItems(items, view).sort(byTitle), view.selectedId, (id) => {
+    view.selectedId = id;
+    view.showPassword = false;
+    renderAll();
+  });
+  renderDetail($('#detail'), selectedItem(), view);
+}
 
 /** 暗号化して保存する。版が古い（別の画面で更新済み）ときは上書きせず通知する。 */
 export async function save() {
@@ -19,6 +35,9 @@ export async function save() {
 }
 
 function enterMain() {
+  Object.assign(view, { query: '', tag: null, selectedId: null, showPassword: false });
+  $('#q').value = '';
+  renderAll();
   showScreen('main');
 }
 
@@ -77,7 +96,29 @@ function lock() {
   showEntry();
 }
 
+function onDetailClick(ev) {
+  const act = ev.target.closest('[data-act]')?.dataset.act;
+  const item = selectedItem();
+  if (!act || !item) return;
+  if (act === 'toggle-pass') { view.showPassword = !view.showPassword; renderDetail($('#detail'), item, view); }
+  if (act === 'copy-pass') copyText(item.password, 'パスワードをコピーしました（30秒後に消去）');
+  if (act === 'copy-user') copyText(item.username, 'ユーザーIDをコピーしました');
+  if (act === 'open' && item.username) copyText(item.username, 'ユーザーIDをコピーしました'); // リンクはそのまま開く
+}
+
+function onGlobalKey(ev) {
+  const t = ev.target;
+  const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName) || t.isContentEditable;
+  if (ev.key === '/' && !typing && !$('#screen-main').hidden) {
+    ev.preventDefault();
+    $('#q').focus();
+  }
+}
+
 fillIcons();
+$('#detail').addEventListener('click', onDetailClick);
+$('#q').addEventListener('input', (ev) => { view.query = ev.target.value; renderAll(); });
+document.addEventListener('keydown', onGlobalKey);
 $('#setup-form').addEventListener('submit', onSetup);
 $('#lock-form').addEventListener('submit', onUnlock);
 $('#btn-lock').addEventListener('click', lock);
@@ -86,7 +127,7 @@ $('#btn-lock').addEventListener('click', lock);
 if (new URLSearchParams(location.search).has('test')) {
   window.__test = {
     save,
-    async seed(items) { state.data.items = items; await save(); },
+    async seed(items) { state.data.items = items; renderAll(); await save(); },
     items: () => state.data?.items,
   };
 }

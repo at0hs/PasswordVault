@@ -39,10 +39,17 @@
 <div id="screen-main" hidden>
   <header class="topbar">
     <div class="brand"><span data-icon="shield"></span> PasswordVault</div>
+    <label class="search"><span data-icon="search"></span><input id="q" type="search" placeholder="検索（タイトル・ID・URL・メモ）" autocomplete="off"><kbd>/</kbd></label>
     <div class="spacer"></div>
     <button class="btn" id="btn-lock"><span data-icon="lock"></span>ロック</button>
   </header>
-  <div class="main" id="main-body"></div>
+  <div class="main">
+    <section class="list-pane">
+      <div class="chips" id="chips"></div>
+      <ul class="list" id="list" role="listbox"></ul>
+    </section>
+    <section class="detail" id="detail"></section>
+  </div>
 </div>
 
 <div class="toast" id="toast" role="status"></div>
