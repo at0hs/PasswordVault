@@ -99,8 +99,22 @@ async function onUnlock(ev) {
   }
 }
 
+/** ロック時に、非表示の画面にも平文（一覧・詳細・フォーム・生成結果）を残さない。 */
+function clearSensitiveUi() {
+  for (const sel of ['#list', '#detail', '#chips']) $(sel).replaceChildren();
+  for (const sel of ['#q', '#f-title', '#f-url', '#f-user', '#f-pass', '#f-tags', '#f-notes',
+    '#pw-current', '#pw-new', '#pw-new2', '#import-file']) $(sel).value = '';
+  $('#f-fav').checked = false;
+  for (const sel of ['#gen-out', '#gen-bits', '#import-confirm-text']) $(sel).textContent = '';
+  $('#import-confirm').hidden = true;
+  Object.assign(view, { query: '', tag: null });
+  selectItem(null);
+  editingId = null;
+}
+
 function lock() {
   Object.assign(state, { session: null, data: null, rev: 0 });
+  clearSensitiveUi();
   $('#master-password').value = '';
   setError('#unlock-error', '');
   showEntry();
@@ -151,10 +165,22 @@ async function changePassword(current, next) {
   }
 }
 
+let submitting = false; // 二重送信で項目が重複しないように
+
 async function onItemSubmit(ev) {
   ev.preventDefault();
+  if (submitting) return;
   const fields = readItemForm();
   if (!fields.title) return setFormError('タイトルは必須です。');
+  submitting = true;
+  try {
+    await saveItem(fields);
+  } finally {
+    submitting = false;
+  }
+}
+
+async function saveItem(fields) {
   const now = new Date();
   const items = state.data.items;
   let nextItems;
