@@ -38,7 +38,7 @@ const field = (label, value, ...actions) => el('div', { class: 'field' },
   el('span', { class: 'label', text: label }), value, ...actions);
 const formatDate = (iso) => new Date(iso).toLocaleDateString('ja-JP');
 
-export function renderDetail(container, item, { showPassword }) {
+export function renderDetail(container, item, { showPassword, historyOpen, historyReveal }) {
   if (!item) {
     container.replaceChildren(el('div', { class: 'empty', text: '項目を選択してください' }));
     return;
@@ -61,9 +61,26 @@ export function renderDetail(container, item, { showPassword }) {
   if (item.notes) rows.push(field('メモ', el('span', { class: 'value notes', text: item.notes })));
 
   container.replaceChildren(
-    el('h1', {}, item.title, item.favorite ? el('span', { class: 'star' }, icon('star')) : null),
+    el('h1', {}, item.title, item.favorite ? el('span', { class: 'star' }, icon('star')) : null,
+      el('span', { class: 'actions' }, iconButton('edit', 'edit', '編集'), iconButton('delete', 'trash', '削除'))),
     el('div', { class: 'tags' }, item.tags.map((t) => el('span', { class: 'tag', text: t }))),
     el('div', { class: 'card' }, rows),
     el('div', { class: 'hint', text: `最終更新 ${formatDate(item.updatedAt)}` }),
+    renderHistory(item, historyOpen, historyReveal),
   );
+}
+
+function renderHistory(item, open, reveal) {
+  if (!item.history.length) return null;
+  const toggle = el('button', {
+    class: 'linklike', type: 'button', 'data-act': 'history-toggle', 'aria-expanded': open,
+    text: `パスワード変更履歴（${item.history.length}件）`,
+  });
+  if (!open) return el('div', {}, toggle);
+  const list = el('ul', { class: 'history' }, item.history.map((h, i) => el('li', {},
+    el('span', { class: 'when', text: formatDate(h.changedAt) }),
+    el('span', { class: 'pw mono', text: reveal.has(i) ? h.password : MASK }),
+    el('button', { class: 'btn icon', type: 'button', 'data-act': 'toggle-history-pass', 'data-index': i, title: '表示 / 非表示' }, icon('eye')),
+    el('button', { class: 'btn icon', type: 'button', 'data-act': 'copy-history-pass', 'data-index': i, title: 'コピー' }, icon('copy')))));
+  return el('div', {}, toggle, list);
 }

@@ -41,7 +41,9 @@
     <div class="brand"><span data-icon="shield"></span> PasswordVault</div>
     <label class="search"><span data-icon="search"></span><input id="q" type="search" placeholder="検索（タイトル・ID・URL・メモ）" autocomplete="off"><kbd>/</kbd></label>
     <div class="spacer"></div>
-    <button class="btn" id="btn-lock"><span data-icon="lock"></span>ロック</button>
+    <button class="btn" id="open-gen" type="button"><span data-icon="dice"></span>生成</button>
+    <button class="btn primary" id="btn-new" type="button"><span data-icon="plus"></span>新規</button>
+    <button class="btn" id="btn-lock" type="button"><span data-icon="lock"></span>ロック</button>
   </header>
   <div class="main">
     <section class="list-pane">
@@ -51,6 +53,70 @@
     <section class="detail" id="detail"></section>
   </div>
 </div>
+
+<dialog id="item-dialog">
+  <form id="item-form" novalidate autocomplete="off">
+    <strong id="item-dialog-title">項目</strong>
+    <div class="form-grid">
+      <label>タイトル<input id="f-title" type="text"></label>
+      <label>URL<input id="f-url" type="text" placeholder="https://example.com/login"></label>
+      <label>ユーザーID<input id="f-user" type="text"></label>
+      <label>パスワード
+        <span class="pass-row">
+          <input id="f-pass" type="password" autocomplete="new-password">
+          <button type="button" class="btn icon" id="btn-pass-toggle" title="表示 / 非表示"><span data-icon="eye"></span></button>
+          <button type="button" class="btn" id="btn-gen-fill"><span data-icon="dice"></span>生成</button>
+        </span>
+      </label>
+      <label>タグ（カンマ区切り）<input id="f-tags" type="text"></label>
+      <label class="check"><input id="f-fav" type="checkbox"> お気に入り</label>
+      <label>メモ<textarea id="f-notes" rows="4"></textarea></label>
+    </div>
+    <p id="form-error" class="error" role="alert"></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn" id="btn-cancel">キャンセル</button>
+      <button type="submit" class="btn primary" id="btn-save">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirm">
+  <strong id="confirm-title"></strong>
+  <p id="confirm-message"></p>
+  <div class="dlg-actions">
+    <button type="button" class="btn" id="confirm-cancel">キャンセル</button>
+    <button type="button" class="btn danger" id="confirm-ok">削除</button>
+  </div>
+</dialog>
+
+<dialog id="gen">
+  <strong>パスワード生成</strong>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-mode="phrase" aria-selected="true">パスフレーズ</button>
+    <button type="button" role="tab" data-mode="random" aria-selected="false">ランダム文字列</button>
+  </div>
+  <div class="opts" id="opts-phrase">
+    <label>単語数 <input type="range" id="p-words" min="3" max="8" value="5"><span id="p-words-v">5</span></label>
+    <label>区切り <select id="p-sep"><option value="-">-</option><option value=".">.</option><option value="_">_</option><option value="">なし</option></select></label>
+    <label><input type="checkbox" id="p-cap" checked> 先頭を大文字にする</label>
+    <label><input type="checkbox" id="p-num" checked> 末尾に数字を付ける</label>
+  </div>
+  <div class="opts" id="opts-random" hidden>
+    <label>長さ <input type="range" id="r-len" min="8" max="64" value="20"><span id="r-len-v">20</span></label>
+    <label><input type="checkbox" id="r-up" checked> 大文字</label>
+    <label><input type="checkbox" id="r-lo" checked> 小文字</label>
+    <label><input type="checkbox" id="r-di" checked> 数字</label>
+    <label><input type="checkbox" id="r-sy" checked> 記号</label>
+  </div>
+  <div class="result mono" id="gen-out"></div>
+  <div class="entropy" id="gen-bits"></div>
+  <div class="dlg-actions">
+    <button type="button" class="btn" id="gen-again"><span data-icon="dice"></span>再生成</button>
+    <button type="button" class="btn" id="gen-copy"><span data-icon="copy"></span>コピー</button>
+    <button type="button" class="btn primary" id="gen-use" hidden>このパスワードを使う</button>
+    <button type="button" class="btn" id="gen-close">閉じる</button>
+  </div>
+</dialog>
 
 <div class="toast" id="toast" role="status"></div>
 <script type="module" src="js/main.js"></script>

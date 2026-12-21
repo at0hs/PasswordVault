@@ -1,13 +1,22 @@
 // アプリの状態と、画面・API・暗号のつなぎ込み。
 import { createSession, encryptVault, unlockVault, WrongPasswordError, UnsupportedFormatError } from './crypto.js';
-import { emptyVault, filterItems, collectTags } from './vault.js';
+import { emptyVault, filterItems, collectTags, newItem, updateItem } from './vault.js';
 import { fetchVault, putVault, ConflictError, CorruptVaultError } from './api.js';
 import { $, showScreen, toast, setError, fillIcons, copyText } from './ui.js';
 import { renderChips, renderList, renderDetail } from './view.js';
+import {
+  openItemForm, closeItemForm, readItemForm, setFormError, confirmDialog, openGenerator, initGenerator,
+} from './dialogs.js';
 
 const MIN_PASSWORD = 8;
 const state = { session: null, data: null, rev: 0 };
-const view = { query: '', tag: null, selectedId: null, showPassword: false };
+const view = { query: '', tag: null, selectedId: null, showPassword: false, historyOpen: false, historyReveal: new Set() };
+let editingId = null;
+
+function selectItem(id) {
+  Object.assign(view, { selectedId: id, showPassword: false, historyOpen: false });
+  view.historyReveal.clear();
+}
 
 const byTitle = (a, b) => a.title.localeCompare(b.title, 'ja');
 const selectedItem = () => state.data?.items.find((i) => i.id === view.selectedId);
@@ -16,8 +25,7 @@ function renderAll() {
   const items = state.data.items;
   renderChips($('#chips'), collectTags(items), view.tag, (tag) => { view.tag = tag; renderAll(); });
   renderList($('#list'), filterItems(items, view).sort(byTitle), view.selectedId, (id) => {
-    view.selectedId = id;
-    view.showPassword = false;
+    selectItem(id);
     renderAll();
   });
   renderDetail($('#detail'), selectedItem(), view);
@@ -35,7 +43,8 @@ export async function save() {
 }
 
 function enterMain() {
-  Object.assign(view, { query: '', tag: null, selectedId: null, showPassword: false });
+  Object.assign(view, { query: '', tag: null });
+  selectItem(null);
   $('#q').value = '';
   renderAll();
   showScreen('main');
@@ -103,7 +112,66 @@ function onDetailClick(ev) {
   if (act === 'toggle-pass') { view.showPassword = !view.showPassword; renderDetail($('#detail'), item, view); }
   if (act === 'copy-pass') copyText(item.password, 'パスワードをコピーしました（30秒後に消去）');
   if (act === 'copy-user') copyText(item.username, 'ユーザーIDをコピーしました');
+  const index = Number(ev.target.closest('[data-act]').dataset.index);
+  if (act === 'edit') { editingId = item.id; openItemForm(item); }
+  if (act === 'delete') deleteSelected(item);
+  if (act === 'history-toggle') { view.historyOpen = !view.historyOpen; renderDetail($('#detail'), item, view); }
+  if (act === 'toggle-history-pass') {
+    if (!view.historyReveal.delete(index)) view.historyReveal.add(index);
+    renderDetail($('#detail'), item, view);
+  }
+  if (act === 'copy-history-pass') copyText(item.history[index].password, 'パスワードをコピーしました（30秒後に消去）');
   if (act === 'open' && item.username) copyText(item.username, 'ユーザーIDをコピーしました'); // リンクはそのまま開く
+}
+
+/** 保存に失敗したら元のデータに戻す。 */
+async function commit(nextItems) {
+  const previous = state.data;
+  state.data = { ...previous, items: nextItems };
+  try {
+    await save();
+  } catch (e) {
+    state.data = previous;
+    throw e;
+  }
+}
+
+async function onItemSubmit(ev) {
+  ev.preventDefault();
+  const fields = readItemForm();
+  if (!fields.title) return setFormError('タイトルは必須です。');
+  const now = new Date();
+  const items = state.data.items;
+  let nextItems;
+  let savedId = editingId;
+  if (editingId) {
+    nextItems = items.map((i) => (i.id === editingId ? updateItem(i, fields, now) : i));
+  } else {
+    const item = newItem(fields, now);
+    savedId = item.id;
+    nextItems = [...items, item];
+  }
+  try {
+    await commit(nextItems);
+  } catch (e) {
+    return setFormError(e.message); // 入力内容は残したまま、フォームを閉じない
+  }
+  if (!editingId) selectItem(savedId);
+  closeItemForm();
+  renderAll();
+}
+
+async function deleteSelected(item) {
+  const ok = await confirmDialog({ title: '項目を削除', message: `「${item.title}」を削除します。元に戻せません。` });
+  if (!ok) return;
+  try {
+    await commit(state.data.items.filter((i) => i.id !== item.id));
+  } catch (e) {
+    return toast(e.message);
+  }
+  selectItem(null);
+  if (view.tag && view.tag !== '★' && !collectTags(state.data.items).includes(view.tag)) view.tag = null;
+  renderAll();
 }
 
 function onGlobalKey(ev) {
@@ -116,6 +184,19 @@ function onGlobalKey(ev) {
 }
 
 fillIcons();
+initGenerator();
+$('#btn-new').addEventListener('click', () => { editingId = null; openItemForm(null); });
+$('#open-gen').addEventListener('click', () => openGenerator());
+$('#item-form').addEventListener('submit', onItemSubmit);
+$('#btn-cancel').addEventListener('click', closeItemForm);
+$('#btn-pass-toggle').addEventListener('click', () => {
+  const input = $('#f-pass');
+  input.type = input.type === 'password' ? 'text' : 'password';
+});
+$('#btn-gen-fill').addEventListener('click', async () => {
+  const password = await openGenerator({ withUse: true });
+  if (password) $('#f-pass').value = password;
+});
 $('#detail').addEventListener('click', onDetailClick);
 $('#q').addEventListener('input', (ev) => { view.query = ev.target.value; renderAll(); });
 document.addEventListener('keydown', onGlobalKey);
@@ -127,7 +208,7 @@ $('#btn-lock').addEventListener('click', lock);
 if (new URLSearchParams(location.search).has('test')) {
   window.__test = {
     save,
-    async seed(items) { state.data.items = items; renderAll(); await save(); },
+    async seed(items) { state.data = { ...state.data, items }; renderAll(); await save(); },
     items: () => state.data?.items,
   };
 }
