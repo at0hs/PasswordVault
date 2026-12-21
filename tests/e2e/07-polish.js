@@ -35,6 +35,18 @@ try {
   assert.ok(contrast > 0.4, `コントラスト不足: ${contrast}`);
   await page.click('#gen-close');
 
+  // ヘッダーのボタン: アイコンと文字の縦位置が揃っている
+  const offsets = await page.evaluate(() => ['#open-gen', '#btn-new', '#btn-settings', '#btn-lock'].map((sel) => {
+    const btn = document.querySelector(sel);
+    const svg = btn.querySelector('svg').getBoundingClientRect();
+    const textNode = [...btn.childNodes].reverse().find((n) => n.nodeType === Node.TEXT_NODE);
+    const range = document.createRange();
+    range.selectNodeContents(textNode);
+    const text = range.getBoundingClientRect();
+    return { sel, diff: Math.abs((svg.top + svg.bottom) / 2 - (text.top + text.bottom) / 2) };
+  }));
+  for (const { sel, diff } of offsets) assert.ok(diff < 1.5, `${sel}: アイコンと文字が ${diff}px ずれている`);
+
   // 設定からサーバーを停止できる
   await page.click('#btn-settings');
   await visible('#settings');
