@@ -38,12 +38,23 @@ export function updateItem(item, fields, now) {
   return next;
 }
 
-/** tag は null（絞り込みなし）、"★"（お気に入り）、またはタグ名。 */
-export function filterItems(items, { query, tag }) {
+/** ユーザーIDかパスワードがあれば 'password'、どちらも空なら 'memo'。 */
+export function itemKind(item) {
+  return item.username || item.password ? 'password' : 'memo';
+}
+
+/**
+ * filter は null（絞り込みなし）または
+ * { type: 'favorite' | 'password' | 'memo' } / { type: 'tag', name }。
+ */
+export function filterItems(items, { query, filter }) {
   const q = query.trim().toLowerCase();
   return items.filter((i) => {
-    if (tag === '★' && !i.favorite) return false;
-    if (tag && tag !== '★' && !i.tags.includes(tag)) return false;
+    if (filter) {
+      if (filter.type === 'favorite' && !i.favorite) return false;
+      if ((filter.type === 'password' || filter.type === 'memo') && itemKind(i) !== filter.type) return false;
+      if (filter.type === 'tag' && !i.tags.includes(filter.name)) return false;
+    }
     if (!q) return true;
     return [i.title, i.username, i.url, i.notes].some((v) => (v ?? '').toLowerCase().includes(q));
   });

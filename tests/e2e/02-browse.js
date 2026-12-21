@@ -33,12 +33,26 @@ try {
   await page.fill('#q', '');
 
   // --- チップ ---
-  assert.deepEqual(await page.locator('#chips button').allInnerTexts(), ['すべて', '★', '開発', '仕事', '社内']);
+  assert.deepEqual(await page.locator('#chips button').allInnerTexts(),
+    ['すべて', '★', 'パスワード', 'メモ', '開発', '仕事', '社内']);
   await page.click('#chips button:has-text("★")');
   assert.deepEqual(await page.locator('#list li .title').allInnerTexts(), ['GitHub']);
   await page.click('#chips button:has-text("社内")');
   assert.equal(await rows.count(), 2);
   assert.equal(await page.locator('#chips button[aria-pressed="true"]').innerText(), '社内');
+  await page.click('#chips button:has-text("すべて")');
+  assert.equal(await rows.count(), 5);
+
+  // --- 種類での絞り込み（ユーザーID・パスワードが空なら「メモ」）。検索と組み合わせられる ---
+  await page.click('#chips button:has-text("メモ")');
+  assert.deepEqual(await page.locator('#list li .title').allInnerTexts(), ['共有サーバー（メモ）']);
+  await page.fill('#q', 'サーバー');
+  assert.equal(await rows.count(), 1);
+  await page.fill('#q', 'vpn');
+  assert.equal(await rows.count(), 0);
+  await page.fill('#q', '');
+  await page.click('#chips button:has-text("パスワード")');
+  assert.equal(await rows.count(), 4);
   await page.click('#chips button:has-text("すべて")');
   assert.equal(await rows.count(), 5);
 

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  emptyVault, newItem, updateItem, filterItems, collectTags, parseTags, safeUrl,
+  emptyVault, newItem, updateItem, filterItems, collectTags, parseTags, safeUrl, itemKind,
 } from '../../public/js/vault.js';
 
 const t = (n) => new Date(Date.UTC(2026, 11, n, 9, 0, 0));
@@ -67,7 +67,7 @@ test('filter_matches_across_fields', () => {
     { ...base({ title: 'b' }), id: 'i3', url: 'https://kintai.example.co.jp' },
     { ...base({ title: 'c' }), id: 'i4', notes: '90日ごとに変更' },
   ];
-  const q = (query) => filterItems(items, { query, tag: null }).map((i) => i.id);
+  const q = (query) => filterItems(items, { query, filter: null }).map((i) => i.id);
   assert.deepEqual(q('vpn'), ['id-1']);
   assert.deepEqual(q('E012'), ['i2']);
   assert.deepEqual(q('KINTAI'), ['i3']);
@@ -83,11 +83,44 @@ test('filter_favorite_and_tag', () => {
     { ...base(), id: 'b', favorite: false, tags: ['仕事', '開発'] },
     { ...base(), id: 'c', favorite: false, tags: [] },
   ];
-  const ids = (tag) => filterItems(items, { query: '', tag }).map((i) => i.id);
-  assert.deepEqual(ids('★'), ['a']);
-  assert.deepEqual(ids('仕事'), ['a', 'b']);
-  assert.deepEqual(ids('開発'), ['b']);
+  const ids = (filter) => filterItems(items, { query: '', filter }).map((i) => i.id);
+  assert.deepEqual(ids({ type: 'favorite' }), ['a']);
+  assert.deepEqual(ids({ type: 'tag', name: '仕事' }), ['a', 'b']);
+  assert.deepEqual(ids({ type: 'tag', name: '開発' }), ['b']);
   assert.deepEqual(ids(null), ['a', 'b', 'c']);
+});
+
+test('item_kind_is_password_when_username_or_password_present', () => {
+  const kind = (f) => itemKind(newItem({ title: 't', ...f }, t(1), 'i'));
+  assert.equal(kind({ username: 'u' }), 'password');
+  assert.equal(kind({ password: 'p' }), 'password');
+  assert.equal(kind({ notes: 'メモだけ' }), 'memo');
+  assert.equal(kind({ url: 'https://example.com' }), 'memo');
+  assert.equal(kind({}), 'memo');
+});
+
+test('filter_by_kind_combines_with_query', () => {
+  const items = [
+    { ...base({ title: 'サーバー情報', username: '', password: '', notes: 'x' }), id: 'm1' },
+    { ...base({ title: '別のメモ', username: '', password: '', notes: 'y' }), id: 'm2' },
+    { ...base({ title: 'サーバーVPN', username: 'u', password: 'p' }), id: 'p1' },
+  ];
+  const ids = (type, query = '') => filterItems(items, { query, filter: { type } }).map((i) => i.id);
+  assert.deepEqual(ids('memo'), ['m1', 'm2']);
+  assert.deepEqual(ids('password'), ['p1']);
+  assert.deepEqual(ids('memo', 'サーバー'), ['m1']);
+});
+
+test('tag_named_like_a_special_filter_is_not_confused', () => {
+  const items = [
+    { ...base({ username: 'u' }), id: 'a', tags: ['メモ', '★'] },
+    { ...base({ title: 'n', username: '', password: '' }), id: 'b', tags: [] },
+  ];
+  const ids = (filter) => filterItems(items, { query: '', filter }).map((i) => i.id);
+  assert.deepEqual(ids({ type: 'tag', name: 'メモ' }), ['a']);
+  assert.deepEqual(ids({ type: 'tag', name: '★' }), ['a']);
+  assert.deepEqual(ids({ type: 'memo' }), ['b']);
+  assert.deepEqual(ids({ type: 'favorite' }), []);
 });
 
 test('collect_tags_unique_sorted', () => {
