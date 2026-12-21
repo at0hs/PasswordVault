@@ -148,3 +148,7 @@ dialog#gen { width: 480px; max-width: 94vw; }
 /* チェックボックス・プルダウン: 色をテーマに合わせる（ダークモードで文字が消えないように） */
 input[type=checkbox], input[type=range] { accent-color: var(--accent); }
 select { padding: 3px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+
+/* アイコンと文字の縦位置を揃える（インライン SVG のベースライン分のずれを消す） */
+[data-icon], .btn > svg { display: inline-flex; align-items: center; }
+[data-icon] > svg, .btn > svg, .brand svg, .auth-card h1 svg { display: block; }
