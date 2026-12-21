@@ -43,6 +43,7 @@
     <div class="spacer"></div>
     <button class="btn" id="open-gen" type="button"><span data-icon="dice"></span>生成</button>
     <button class="btn primary" id="btn-new" type="button"><span data-icon="plus"></span>新規</button>
+    <button class="btn" id="btn-settings" type="button"><span data-icon="settings"></span>設定</button>
     <button class="btn" id="btn-lock" type="button"><span data-icon="lock"></span>ロック</button>
   </header>
   <div class="main">
@@ -78,6 +79,39 @@
       <button type="submit" class="btn primary" id="btn-save">保存</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="settings">
+  <strong>設定</strong>
+  <section class="set-section">
+    <h2>マスターパスワードの変更</h2>
+    <div class="form-grid">
+      <label>現在のパスワード<input id="pw-current" type="password" autocomplete="current-password"></label>
+      <label>新しいパスワード（8文字以上）<input id="pw-new" type="password" autocomplete="new-password"></label>
+      <label>新しいパスワード（確認）<input id="pw-new2" type="password" autocomplete="new-password"></label>
+    </div>
+    <p id="pw-status" class="error" role="status"></p>
+    <button type="button" class="btn primary" id="pw-change">変更</button>
+  </section>
+  <section class="set-section">
+    <h2>取り込み</h2>
+    <p class="hint-text">旧ツールのエクスポート JSON（またはこのツールのエクスポート）を読み込みます。</p>
+    <input id="import-file" type="file" accept=".json,application/json">
+    <p id="import-message" class="error" role="status"></p>
+    <div id="import-confirm" hidden>
+      <p id="import-confirm-text"></p>
+      <div class="dlg-actions">
+        <button type="button" class="btn" id="import-cancel">キャンセル</button>
+        <button type="button" class="btn primary" id="import-ok">取り込む</button>
+      </div>
+    </div>
+  </section>
+  <section class="set-section">
+    <h2>エクスポート</h2>
+    <p class="hint-text warn">パスワードが<strong>平文</strong>の JSON ファイルとして保存されます。保管場所と扱いに注意してください。暗号化されたバックアップは data/vault.json と data/backups/ にあります。</p>
+    <button type="button" class="btn" id="export-btn">エクスポート</button>
+  </section>
+  <div class="dlg-actions"><button type="button" class="btn" id="settings-close">閉じる</button></div>
 </dialog>
 
 <dialog id="confirm">

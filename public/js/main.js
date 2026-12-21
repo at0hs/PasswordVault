@@ -1,5 +1,6 @@
 // アプリの状態と、画面・API・暗号のつなぎ込み。
 import { createSession, encryptVault, unlockVault, WrongPasswordError, UnsupportedFormatError } from './crypto.js';
+import { initSettings } from './settings.js';
 import { emptyVault, filterItems, collectTags, newItem, updateItem } from './vault.js';
 import { fetchVault, putVault, ConflictError, CorruptVaultError } from './api.js';
 import { $, showScreen, toast, setError, fillIcons, copyText } from './ui.js';
@@ -136,6 +137,20 @@ async function commit(nextItems) {
   }
 }
 
+/** 現在のパスワードを確かめてから、新しいソルトで鍵を作り直して保存する。 */
+async function changePassword(current, next) {
+  const file = await fetchVault();
+  await unlockVault(file, current); // 違えば WrongPasswordError
+  const previous = state.session;
+  state.session = await createSession(next);
+  try {
+    await save();
+  } catch (e) {
+    state.session = previous;
+    throw e;
+  }
+}
+
 async function onItemSubmit(ev) {
   ev.preventDefault();
   const fields = readItemForm();
@@ -185,6 +200,7 @@ function onGlobalKey(ev) {
 
 fillIcons();
 initGenerator();
+initSettings({ getData: () => state.data, commit, changePassword, onChange: renderAll });
 $('#btn-new').addEventListener('click', () => { editingId = null; openItemForm(null); });
 $('#open-gen').addEventListener('click', () => openGenerator());
 $('#item-form').addEventListener('submit', onItemSubmit);

@@ -133,3 +133,13 @@ a.btn { color: inherit; text-decoration: none; }
 .btn { white-space: nowrap; }
 .dlg-actions { flex-wrap: wrap; }
 dialog#gen { width: 480px; max-width: 94vw; }
+
+/* 設定 */
+#settings { width: 520px; max-width: 94vw; max-height: 90vh; overflow: auto; }
+.set-section { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.set-section h2 { margin: 0 0 6px; font-size: 14px; }
+.hint-text { margin: 0 0 8px; font-size: 12px; color: var(--muted); }
+.hint-text.warn { color: var(--danger); }
+.error.ok { color: var(--accent); }
+#import-confirm { padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+#import-confirm p { margin: 0 0 8px; white-space: pre-line; }
