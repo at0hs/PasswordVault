@@ -31,7 +31,8 @@ class ApiCase(unittest.TestCase):
         self.store = pvserver.VaultStore(self.data_dir)
         self.server = pvserver.make_server(self.root / "public", self.store, 0)
         self.port = self.server.server_address[1]
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.server_thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.server_thread.start()
 
     def tearDown(self):
         self.server.shutdown()

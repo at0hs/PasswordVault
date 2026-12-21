@@ -1,6 +1,8 @@
 // 設定ダイアログ: マスターパスワードの変更、取り込み、エクスポート。
 import { $, toast } from './ui.js';
 import { WrongPasswordError } from './crypto.js';
+import { shutdownServer } from './api.js';
+import { confirmDialog } from './dialogs.js';
 import { parseImport, planImport, applyImport, exportJson, ImportError } from './importer.js';
 
 const MIN_PASSWORD = 8;
@@ -15,9 +17,10 @@ function status(selector, message, ok = false) {
 
 /**
  * getData(): 現在の保管庫データ / commit(items): 保存（失敗したら例外）/
- * changePassword(current, next): マスターパスワードを変更して保存 / onChange(): 画面の再描画
+ * changePassword(current, next): マスターパスワードを変更して保存 / onChange(): 画面の再描画 /
+ * onStopped(): サーバー停止後の画面（平文を消してロック状態にする）
  */
-export function initSettings({ getData, commit, changePassword, onChange }) {
+export function initSettings({ getData, commit, changePassword, onChange, onStopped }) {
   let pending = null; // 取り込み待ちの項目
 
   const clear = () => {
@@ -86,6 +89,22 @@ export function initSettings({ getData, commit, changePassword, onChange }) {
     $('#import-file').value = '';
     status('#import-message', `${count} 件を取り込みました。`, true);
     onChange();
+  });
+
+  // --- サーバーの停止 ---
+  $('#btn-shutdown').addEventListener('click', async () => {
+    const ok = await confirmDialog({
+      title: 'サーバーを停止', message: '停止すると、start.bat を実行するまで保管庫を開けません。', okLabel: '停止する',
+    });
+    if (!ok) return;
+    try {
+      await shutdownServer();
+    } catch (e) {
+      return status('#shutdown-status', e.message);
+    }
+    status('#shutdown-status', 'サーバーを停止しました。このタブは閉じて構いません。', true);
+    $('#settings').close();
+    onStopped();
   });
 
   // --- エクスポート（平文） ---

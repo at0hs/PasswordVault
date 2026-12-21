@@ -29,3 +29,9 @@ export async function putVault(file) {
   if (!res.ok) throw new Error(`保存に失敗しました (${res.status})`);
   return (await res.json()).rev;
 }
+
+/** サーバーを停止する。 */
+export async function shutdownServer() {
+  const res = await fetch('/api/shutdown', { method: 'POST', headers: { 'X-PV': '1' } });
+  if (!res.ok) throw new Error(`停止に失敗しました (${res.status})`);
+}
