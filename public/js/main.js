@@ -1,6 +1,7 @@
 // アプリの状態と、画面・API・暗号のつなぎ込み。
 import { createSession, encryptVault, unlockVault, WrongPasswordError, UnsupportedFormatError } from './crypto.js';
 import { initSettings } from './settings.js';
+import { loadFilter, saveFilter, sanitizeFilter } from './prefs.js';
 import { emptyVault, filterItems, collectTags, newItem, updateItem } from './vault.js';
 import { fetchVault, putVault, ConflictError, CorruptVaultError } from './api.js';
 import { $, showScreen, toast, setError, fillIcons, copyText } from './ui.js';
@@ -24,7 +25,10 @@ const selectedItem = () => state.data?.items.find((i) => i.id === view.selectedI
 
 function renderAll() {
   const items = state.data.items;
-  renderChips($('#chips'), collectTags(items), view.filter, (filter) => { view.filter = filter; renderAll(); });
+  const tags = collectTags(items);
+  view.filter = sanitizeFilter(view.filter, tags);
+  saveFilter(view.filter);
+  renderChips($('#chips'), tags, view.filter, (filter) => { view.filter = filter; renderAll(); });
   renderList($('#list'), filterItems(items, view).sort(byTitle), view.selectedId, (id) => {
     selectItem(id);
     renderAll();
@@ -44,7 +48,7 @@ export async function save() {
 }
 
 function enterMain() {
-  Object.assign(view, { query: '', filter: null });
+  Object.assign(view, { query: '', filter: loadFilter() });
   selectItem(null);
   $('#q').value = '';
   renderAll();
@@ -211,7 +215,6 @@ async function deleteSelected(item) {
     return toast(e.message);
   }
   selectItem(null);
-  if (view.filter?.type === 'tag' && !collectTags(state.data.items).includes(view.filter.name)) view.filter = null;
   renderAll();
 }
 
